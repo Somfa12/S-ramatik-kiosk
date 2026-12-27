@@ -721,7 +721,7 @@ async function durum(){try{
 let teknikAdim=0,teknikZaman=0;
 document.addEventListener('click',function(e){
  if(e.target.id=='idKutu')return;
- if(e.target.closest&&e.target.closest('button'))return;
+ 
  const sag=e.clientX>innerWidth-70&&e.clientY<70;
  const sol=e.clientX<70&&e.clientY<70;
  if(!sag&&!sol)return;e.preventDefault();e.stopPropagation();
