@@ -20,6 +20,8 @@ if(!AYAR.parametre)AYAR.parametre={cumartesi:1,pazar:1,bekleyenGizle:0,bekleyenG
 if(AYAR.parametre.bekleyenGoster==null)AYAR.parametre.bekleyenGoster=1;
 if(!AYAR.parametre.calismaModu)AYAR.parametre.calismaModu='isim-transfer';
 if(AYAR.parametre.transferSure==null)AYAR.parametre.transferSure=0;
+if(AYAR.parametre.otoSifirla==null)AYAR.parametre.otoSifirla=false;
+if(!AYAR.parametre.sifirlamaSaat)AYAR.parametre.sifirlamaSaat='23:59';
 if(!AYAR.ekran)AYAR.ekran={butonRenk:'#e11d48',zeminRenk:'#0f172a',butonBoyut:36,yaziBoyut:30,logo:'',teknikServis:'',solSutun:0,butonTavan:0,butonArasi:15,cozX:0,cozY:0,video:''};
 ['cozX','cozY'].forEach(k=>{if(AYAR.ekran[k]==null)AYAR.ekran[k]=0;});
 if(AYAR.ekran.video==null)AYAR.ekran.video='';
@@ -99,10 +101,10 @@ var TABLOLAR={
  ekranlar:{ad:'EKRANLAR',sutun:['ekran','kanallar'],baslik:['EkranID (TV)','Gösterilecek Kanallar (virgülle: 2,3,21)']}};
 var ALANLAR={
  bilet:{ad:'BİLET',alan:[['tesis','Tesis Adı'],['tel','Telefon'],['mesaj1','Bilet Mesaj 1'],['mesaj2','Bilet Mesaj 2'],['beklemeMesaj','Bekleme Mesajı'],['giseMesaj','Gişe Mesajı'],['acilis','Açılış (SS:DD)'],['kapanis','Kapanış (SS:DD)']]},
- parametre:{ad:'PARAMETRE',alan:[['calismaModu','Çalışma Modu'],['transferSure','Transfer Süresi (saniye)'],['cumartesi','Cumartesi Açık'],['pazar','Pazar Açık'],['bekleyenGizle','Bekleyen Gizle'],['bekleyenGoster','Bekleyeni Göster'],['biletAdedi','Bilet Adedi'],['erteleme','Erteleme (saniye)'],['oglenSifirla','Öğlen Sıfırla'],['sifre','Ayar Şifresi']]},
+ parametre:{ad:'PARAMETRE',alan:[['calismaModu','Çalışma Modu'],['transferSure','Transfer Süresi (saniye)'],['cumartesi','Cumartesi Açık'],['pazar','Pazar Açık'],['bekleyenGizle','Bekleyen Gizle'],['bekleyenGoster','Bekleyeni Göster'],['biletAdedi','Bilet Adedi'],['erteleme','Erteleme (saniye)'],['oglenSifirla','Öğlen Sıfırla'],['otoSifirla','Otomatik Sıfırlama'],['sifirlamaSaat','Sıfırlama Saati (SS:DD)'],['sifre','Ayar Şifresi']]},
  ekran:{ad:'EKRAN',alan:[['tvBaslik','TV Başlığı'],['tvBirim','TV Birim Başlığı'],['tvSon','TV Son Çağrılan Başlığı'],['tvSiraSaat','TV Sıra/Saat Başlığı'],['tvCagrilan','TV Çağrılan Yazısı'],['tvMesaj','TV Çağrı Mesajı'],['video','Video (dosya adı veya link)'],['logo','Logo (USB bellekten seç)'],['butonRenk','Buton Rengi'],['zeminRenk','Alt Zemin Rengi'],['butonBoyut','Buton Büyüklüğü'],['yaziBoyut','Yazı Büyüklüğü'],['solSutun','Sol Sütun Adedi (0=otomatik)'],['butonTavan','Buton Tavanı'],['butonArasi','Buton Arası Mesafe'],['cozX','Ekran Yatay (0=otomatik)'],['cozY','Ekran Dikey'],['teknikServis','Teknik Servis No']]},
  yazici:{ad:'YAZICI',alan:[['kesme','Kesme Tipi'],['kagit','Kağıt'],['genislik','Baskı Genişliği'],['siraBoyut','Sıra No Büyüklüğü'],['besleme','Kesmeden Önce Besleme']]}};
-var DUGMELER=['cumartesi','pazar','bekleyenGizle','bekleyenGoster','oglenSifirla'];
+var DUGMELER=['cumartesi','pazar','bekleyenGizle','bekleyenGoster','oglenSifirla','otoSifirla' ];
 var SECENEKLER={calismaModu:[['cagri','Sadece Çağrı'],['transfer','Çağrı + Transfer'],['isim-transfer','Çağrı + İsim + Transfer']],
  kesme:[['tam','Tam Kes'],['yarim','Yarım Kes'],['besle-kes','Besleyip Kes'],['esc-i','ESC i ile Kes'],['esc-m','ESC m ile Kes'],['yok','Kesme Yok']],
  kagit:[['80mm','80mm'],['58mm','58mm']],genislik:[['576','576'],['512','512'],['448','448'],['384','384']]};
@@ -167,7 +169,7 @@ function ciz(){var anahtarlar=Object.keys(TABLOLAR).concat(Object.keys(ALANLAR))
 function kaydet(){
  ['servisler','eslesme','senaryo','ekranlar'].forEach(function(k){(A[k]||[]).forEach(function(s){
   Object.keys(s).forEach(function(x){if(s[x]!==''&&!isNaN(s[x]))s[x]=Number(s[x]);});});});
- Object.keys(A.parametre).forEach(function(x){if(x!='sifre'&&x!='calismaModu')A.parametre[x]=Number(A.parametre[x])||0;});
+ Object.keys(A.parametre).forEach(function(x){if(x!='sifre'&&x!='calismaModu'&&x!='sifirlamaSaat')A.parametre[x]=Number(A.parametre[x])||0;});
  if(A.ekran){A.ekran.butonBoyut=Number(A.ekran.butonBoyut)||36;A.ekran.yaziBoyut=Number(A.ekran.yaziBoyut)||30;
   A.ekran.solSutun=Number(A.ekran.solSutun)||0;A.ekran.butonTavan=Number(A.ekran.butonTavan)||0;A.ekran.butonArasi=Number(A.ekran.butonArasi)||0;
   A.ekran.cozX=Number(A.ekran.cozX)||0;A.ekran.cozY=Number(A.ekran.cozY)||0;}
@@ -891,4 +893,5 @@ http.createServer((req,res)=>{
     +'</body></html>');return;}
   res.writeHead(404);res.end('yok');
  });
+ if(!global.otoKuruldu){global.otoKuruldu=1;let sonSifir='';setInterval(()=>{try{if(!AYAR.parametre||AYAR.parametre.otoSifirla!=1)return;const s=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());const g=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(s===AYAR.parametre.sifirlamaSaat&&sonSifir!==g){sonSifir=g;S={queue:[],called:null,cagrilar:{},services:{},history:{},sayac:{},senaryoSira:{},mola:{},molaTerminal:{}};console.log('Otomatik sifirlama',s);}}catch(e){}},20000)};
 }).listen(3000,()=>console.log('Sunucu calisiyor: 3000'));
