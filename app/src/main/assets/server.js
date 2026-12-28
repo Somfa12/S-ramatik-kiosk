@@ -1,5 +1,5 @@
 ﻿const http=require('http'),fs=require('fs');
-let S={queue:[],called:null,cagrilar:{},services:{},history:{},sayac:{},senaryoSira:{},mola:{},molaTerminal:{}};
+let S={queue:[],called:null,cagrilar:{},services:{},history:{},sayac:{},senaryoSira:{},mola:{},molaTerminal:{},sifirEpoch:0};
 let AYAR={servisler:[
  {id:1,aktif:1,kiosk:1,ust:0,ad:'Vezne',baslangic:1000,bitis:2000,kapasite:5000,ortSure:5,acilis:'00:00',kapanis:'23:59',ogleBas:'00:00',ogleSon:'00:00'},
  {id:11,aktif:1,kiosk:1,ust:1,ad:'Su Veznesi',baslangic:1100,bitis:1200,kapasite:5000,ortSure:0,acilis:'00:00',kapanis:'23:59',ogleBas:'00:00',ogleSon:'00:00'},
@@ -85,8 +85,8 @@ function sifAc(){var a=prompt(((rol=='gise'||rol=='tv')?'Bu ekranın EkranID num
 const AYAR_SAYFA=`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ayarlar</title>
 <style>html,body{height:100%}body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:10px;box-sizing:border-box;overflow-y:auto}button{padding:12px 16px;margin:3px;border:0;border-radius:8px;background:#334155;color:#fff;font-size:15px;cursor:pointer}button.aktif{background:#e11d48}button.kaydet{background:#059669;width:100%;padding:18px;font-size:18px}.tablo{overflow-x:auto}table{border-collapse:collapse;margin:10px 0}th{background:#e11d48;padding:10px;text-align:left;white-space:nowrap}td{padding:4px}input{width:110px;padding:10px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#fff;box-sizing:border-box}input:focus,button.hucre:focus{outline:3px solid #facc15}.alan{display:flex;align-items:center;gap:10px;margin:8px 0}.alan label{width:180px}.alan input{flex:1;width:auto}</style></head><body>
 <h2>⚙️ AYARLAR</h2><button id="raporBtn" style="display:none;background:#059669;font-size:17px;padding:16px 28px" onclick="parent.raporYazdir()">📊 RAPOR YAZDIR</button><div id="sekmeler"></div><div id="icerik"></div>
-<button class="kaydet" onclick="kaydet()">💾 KAYDET</button><p id="durum"></p><script>
-var A=null,sekme='servisler',sonAlan=null;
+<button style="background:#dc2626;width:100%;padding:18px;font-size:18px" onclick="sifirlaIndex()">BILET ENDEKSINI SIFIRLA</button><button class="kaydet" onclick="kaydet()">💾 KAYDET</button><p id="durum"></p><script>
+var A=null,sekme='servisler',sonAlan=null;function sifirlaIndex(){if(!confirm('Bilet endeksi sifirlansin mi? Siradaki bilet 1 olacak.'))return;fetch('/sifirlaIndex',{method:'POST'}).then(function(){Object.keys(localStorage).filter(function(k){return k.indexOf('sayac_')==0;}).forEach(function(k){localStorage.removeItem(k);});alert('Sifirlandi');});}
 function trBar(){return '<div style="margin:8px 0">'+'ÇĞİÖŞÜçğışöü'.split('').map(function(h){
  return '<button onmousedown="event.preventDefault()" onclick="trEkle(&#39;'+h+'&#39;)" style="background:#2563eb;min-width:52px;font-size:20px;padding:12px 0">'+h+'</button>';}).join('')+'</div>';}
 function trEkle(h){if(!sonAlan){alert('Önce yazı kutusuna tıkla');return;}
@@ -397,7 +397,7 @@ function kioskKokAl(){let d=document.getElementById('kioskKok');
   d.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:#0f172a;color:#fff;z-index:9990;overflow:hidden;text-align:center;font-family:sans-serif;padding:0 1vmin 1vmin;box-sizing:border-box;display:flex;flex-direction:column';
   document.body.appendChild(d);}
  return d;}
-function kioskCiz(s){const kok=kioskKokAl();altBilgi(s);
+function kioskCiz(s){if(s.sifirEpoch&&localStorage.getItem('sifirEpoch')!=s.sifirEpoch){Object.keys(localStorage).filter(function(k){return k.indexOf('sayac_')==0;}).forEach(function(k){localStorage.removeItem(k);});localStorage.setItem('sifirEpoch',s.sifirEpoch);}const kok=kioskKokAl();altBilgi(s);
  const ek=ekranAyar(s);kok.style.background=ek.zeminRenk;kok.style.color=kontrastRenk(ek.zeminRenk);
  document.body.style.background=ek.zeminRenk;
  if(ek.cozX>0&&ek.cozY>0){const olcek=Math.min(innerWidth/ek.cozX,innerHeight/ek.cozY);
@@ -891,7 +891,7 @@ http.createServer((req,res)=>{
     +'<h3>MEMUR ÖZETİ</h3><table><tr><th>Terminal</th><th>Çağrılan Kişi</th><th>Ortalama İşlem Süresi</th></tr>'+(memurSatir||'<tr><td colspan="3">Henüz çağrı yok</td></tr>')+'</table>'
     +'<h3>DETAY</h3><table><tr><th>Zaman</th><th>Olay</th><th>Sıra No</th><th>Servis</th><th>Kanal</th><th>Terminal</th><th>Bekleme</th></tr>'+(satir||'<tr><td colspan="7">Henüz kayıt yok</td></tr>')+'</table>'
     +'</body></html>');return;}
-  res.writeHead(404);res.end('yok');
+ if(req.url.startsWith('/sifirlaIndex')){S.sifirEpoch=Date.now();send(res,{ok:true});return;} res.writeHead(404);res.end('yok');
  });
- if(!global.otoKuruldu){global.otoKuruldu=1;let sonSifir='';setInterval(()=>{try{if(!AYAR.parametre||AYAR.parametre.otoSifirla!=1)return;const s=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());const g=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(s===AYAR.parametre.sifirlamaSaat&&sonSifir!==g){sonSifir=g;S={queue:[],called:null,cagrilar:{},services:{},history:{},sayac:{},senaryoSira:{},mola:{},molaTerminal:{}};console.log('Otomatik sifirlama',s);}}catch(e){}},20000)};
+ if(!global.otoKuruldu){global.otoKuruldu=1;let sonSifir='';setInterval(()=>{try{if(!AYAR.parametre||AYAR.parametre.otoSifirla!=1)return;const s=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());const g=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(s===AYAR.parametre.sifirlamaSaat&&sonSifir!==g){sonSifir=g;S={queue:[],called:null,cagrilar:{},services:{},history:{},sayac:{},senaryoSira:{},mola:{},molaTerminal:{},sifirEpoch:Date.now()};console.log('Otomatik sifirlama',s);}}catch(e){}},20000)};
 }).listen(3000,()=>console.log('Sunucu calisiyor: 3000'));
